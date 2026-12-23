@@ -8,6 +8,6 @@ function safeEqual(a,b){const A=Buffer.from(String(a)),B=Buffer.from(String(b));
 function setSession(res){const expires=String(Date.now()+1000*60*60*8);const token=expires+"."+sign(expires);res.setHeader("Set-Cookie",`${COOKIE}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`)}
 function clearSession(res){res.setHeader("Set-Cookie",`${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`)}
 function admin(req,res){if(!validSession(req)){res.status(401).json({error:"관리자 로그인이 필요합니다."});return false}return true}
-function dbConfig(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw new Error("Supabase 환경 변수가 설정되지 않았습니다.");return {url:url.replace(/\\/$/,""),key}}
+function dbConfig(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw new Error("Supabase 환경 변수가 설정되지 않았습니다.");return {url: url.replace(/\/$/, ""), key}
 async function db(path,options={}){const {url,key}=dbConfig();const r=await fetch(url+"/rest/v1/"+path,{...options,headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json",...(options.headers||{})}});const text=await r.text();if(!r.ok)throw new Error(text||"Database request failed");return text?JSON.parse(text):null}
 module.exports={safeEqual,setSession,clearSession,admin,db,validSession};
